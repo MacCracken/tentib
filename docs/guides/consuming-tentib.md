@@ -1,6 +1,6 @@
 # Consuming tentib as a library
 
-How a program (hoosh, murti, or your own) depends on tentib, ships a trained ternary
+How a program (hoosh, or your own) depends on tentib, ships a trained ternary
 model as a file, and serves it. Since 1.3.0. The worked, CI-gated example is
 [`examples/serve.cyr`](../../examples/serve.cyr). A server that stays up, reloads and
 answers many callers has more to get right: see [§4](#4-serve-from-a-long-running-process),

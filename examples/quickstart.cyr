@@ -9,8 +9,8 @@
 # Self-checking: the packed predictions must match the scalar integer kernel's
 # (tx_fwd_q mode 0) at every position, and the reloaded model must serve the same
 # logits bit for bit — exits non-zero on any mismatch, so running this example IS a
-# test. The eventual real consumer is hoosh/murti serving the
-# ternary model; this file is the shape of that call sequence.
+# test. The real consumer is hoosh, which has served the ternary model in its
+# own process since 2.11.0; this file is the shape of that call sequence.
 #
 # Build + run (from the repo root):
 #   cyrius build examples/quickstart.cyr build/quickstart && ./build/quickstart

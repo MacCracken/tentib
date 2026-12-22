@@ -1,5 +1,5 @@
 # tentib serve — the consumer shape (1.3.0): a program that depends on tentib only
-# through its distlib bundle, as hoosh / murti would, and ships the model as a file.
+# through its distlib bundle, as hoosh does, and ships the model as a file.
 #
 #   serve save <path>   train a tiny ternary LM on a fixed token sequence, pack it,
 #                       and write the packed model to <path>

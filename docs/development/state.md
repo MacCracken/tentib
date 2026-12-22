@@ -5,6 +5,10 @@
 
 ## Version
 
+**1.5.2** (2026-12-21): **cyrius 6.7.24 and akshara 1.3.3.** No source change, and every x86_64
+output is byte-identical. On aarch64 a trained model's last bits move, because cyrius 6.7.21 made
+`f64_exp` more accurate there. The docs name hoosh as the serving consumer, not murti.
+
 **1.5.1** (2026-11-09): **the 2-bit weight store, internal.**
 - **What it is:** `_tmf_simd2` serves from weights kept 2 bits each, bit-identical to the
   i8 kernel by construction. `_tx_pack_deserialize_compact` loads a model with that store,
@@ -40,7 +44,8 @@ through `dist/tentib.cyr` (a `type = "tentib"` provider, buffered and streamed).
 library and every output are 1.3.0's, and the bundles differ only in their version stamp. What the
 integration found is the consuming guide's new §4 (serving from a long-running process) and three
 additive roadmap items (incremental decode, a reload that reuses the model's buffers, a vocabulary in
-the artifact). murti's adoption waits for its Cyrius port. Suite **188**.
+the artifact). murti's adoption waits for its Cyrius port *(2026-11-10: no port is coming — murti's Rust repo
+was deleted; see Consumers below)*. Suite **188**.
 
 **1.3.0** (2026-11-09): **tentib as a library.** `dist/tentib.cyr` (+ `dist/tentib-gpu.cyr`)
 is a distlib bundle that consumers import with one `[deps.tentib]` entry, and it brings
@@ -110,16 +115,16 @@ STE), **0.1.0** (M0 — ternary quantizer).
 
 ## Toolchain
 
-- **Cyrius pin**: `6.7.18` (in `cyrius.cyml [package].cyrius`; bumped from 6.7.9
-  at 1.1.1, 2026-11-09). `cyrius lib sync --full` re-vendored the whole 6.7.18 stdlib
-  snapshot (113 files, byte-matching); `cyrius.lock` regenerated (3 commit pins, 116
-  hashes, `--verify` and `--locked` clean); suite re-verified 101/101 at the new pin.
+- **Cyrius pin**: `6.7.24` (in `cyrius.cyml [package].cyrius`; bumped from 6.7.18
+  on 2026-12-21, 1.5.2). `cyrius lib sync --full` re-vendored the whole 6.7.24 stdlib
+  snapshot (124 files, byte-matching); `cyrius.lock` regenerated (3 commit pins, 127
+  hashes, `--verify` clean); the suites pass at the new pin on x86_64 and aarch64.
   tentib's source contains none of the constructs the 6.7.x language changes touch
   (newly reserved words, `!`, unary `-` / `~` on constants, typed `*T` pointers, `f32`).
   From 6.7.18, the pin, `lib/` and `cyrius.lock` must land in one commit: with a fully
   vendored `lib/`, cyrius refuses a moved pin until `lib sync --full` has run.
 - Pin history (1.x): 6.4.72 → 6.5.27 (1.0.2) → 6.6.2 (1.0.3) → 6.6.20 (1.0.4) →
-  6.7.9 (1.1.0) → 6.7.18 (1.1.1).
+  6.7.9 (1.1.0) → 6.7.18 (1.1.1) → 6.7.24 (1.5.2).
 
 ## Source
 
@@ -254,7 +259,7 @@ Direct (declared in `cyrius.cyml`):
 - stdlib — string, fmt, alloc, io, vec, str, syscalls, assert, bench, math, fnptr
 - **rosnet** 1.4.1 (latent f64 weights + `linear_fwd`/`linear_bwd`) — M1, active
 - **tyche** 1.2.2 (PRNG; rosnet's `t_randn` → `rng_normal`) — M1, active
-- **akshara** 1.3.1 (tokenizer; `corpus_set`/`gd_ld` byte-vocab path) — M2, active,
+- **akshara** 1.3.3 (tokenizer; `corpus_set`/`gd_ld` byte-vocab path) — M2, active,
   **`scope = "test"`** since 1.3.0: the library never tokenizes, so a consumer never
   inherits it (the demo, examples and harnesses include it).
 
@@ -279,13 +284,16 @@ gets rosnet + tyche (checked with a throwaway consumer project, 1.3.0).
     file declares the byte vocabulary, and a same-shape reload keeps no memory.
   - **Checked:** byte for byte against its 2.11.0 decode; an 8-token reply is 448 → 99 µs and
     a 22-token one 2.74 ms → 263 µs. ADR 014's 2.11.1 update there.
-- **murti**: not yet. It is still a Rust tree; it adopts `[deps.tentib]` once it has a Cyrius port.
+- **murti**: none, and none is planned. Its Rust repo was deleted 2026-11-10, and no Cyrius port is coming.
+  The model-load seam murti was meant to be lives in hoosh (agnosticos `docs/development/planning/murti.md`),
+  so hoosh is the serving consumer. If that seam is ever split out of hoosh, the new repo declares
+  `[deps.tentib]` the way hoosh did.
 
 
 ## Next
 
 tentib is stable (1.x, API frozen); the open work is in [`roadmap.md`](roadmap.md),
-proposed in order (1.2.0, 1.3.0 and 1.4.0 shipped, and hoosh adopted 1.3.x): **1.3.x** murti once ported ·
+proposed in order (1.2.0, 1.3.0 and 1.4.0 shipped, and hoosh adopted 1.3.x; 1.3.x has nothing left, since murti has no port) ·
 **1.4.x** the rest of what the first consumer asked for (a token table in the artifact) ·
 **1.5.x** serving from 2-bit / trit packed storage (1.5.0 shipped the serving-only load; 1.5.1 built and measured
 the 2-bit kernel, internal: exposing it, or a faster in-register unpack once cyrius has a byte shuffle, is open) · **1.6.x** the edge target, the Raspberry Pi 4 at `ssh pi` (retargeted from a Pi 5): measured after

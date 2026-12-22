@@ -13,7 +13,7 @@ tentib ships two things: a single-process, CPU-only **demo binary** and the
 **library** — the modules in `src/` (the frozen 1.x API in `docs/api.md`), shipped
 since 1.3.0 as the distlib bundle `dist/tentib.cyr` — that a consumer includes: a
 trainer, the matmul-free integer kernels, the pack-once serving path, and
-packed-model serialization (hoosh / murti are the intended serving consumers).
+packed-model serialization (hoosh is the serving consumer, since hoosh 2.11.0).
 Neither has networking, privileged operations or persistence, and neither reads or
 writes files on its own. The consumer-shaped example `examples/serve.cyr` does file
 I/O, as a consumer would: a bounded read (64 MiB) and a bounded load (1 GiB), with

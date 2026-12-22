@@ -4,6 +4,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.2] — 2026-12-21
+
+### Changed
+
+- **Toolchain: cyrius `6.7.18` → `6.7.24`**, the last 6.7.x release, and **akshara `1.3.1` → `1.3.3`**
+  (its default bundle is byte-identical). `lib/` is the full 6.7.24 snapshot plus the three deps and `cyrius.lock` is regenerated. No source change: the
+  bundles differ only in their version line, and the demo's output and the model-file digests are byte-identical on x86_64.
+- **On aarch64 a trained model's last bits move**, and with them `examples/serve.cyr`'s digest there:
+  cyrius 6.7.21 made aarch64's `f64_exp` more accurate, and softmax calls it. The suite and the fuzz harness pass on both targets, and a model file
+  saved on x86_64 still loads on aarch64 to the same digest.
+
+### Changed — docs: murti is no longer a planned consumer (2026-11-10)
+
+murti's Rust repo was deleted on 2026-11-10, and no Cyrius port is coming. The model-load seam it was meant to be lives in hoosh (agnosticos `docs/development/planning/murti.md`), and hoosh has served tentib since 2.11.0.
+- `docs/development/roadmap.md` closes 1.3.x's murti item.
+- `docs/development/state.md` drops "1.3.x murti once ported" from Next and marks the 1.3.1 note.
+- `docs/guides/consuming-tentib.md`, `SECURITY.md` and the header comments of `examples/serve.cyr` and `examples/quickstart.cyr` name hoosh as the consumer.
+
+Comments and docs only; no code, output or bundle changed. Older entries that mention murti are left as written.
+
 ## [1.5.1] — 2026-11-09
 
 **The 2-bit weight store, built and measured: internal for now.** The rest of the 1.5.x band is
@@ -60,6 +80,9 @@ At the bench config (V = 256, T = 32, C = 128, F = 512):
   vanishes.
 - **What would close the gap.** An in-register unpack, as in bitnet.cpp's TL1 / TL2 kernels
   (`pshufb` / `tbl`). That needs a byte-shuffle or vector-shift intrinsic cyrius does not have.
+  It is filed as a cyrius proposal,
+  `docs/development/proposals/2026-11-09-integer-vector-bitwise-shift-and-byte-shuffle.md`
+  there: vector `and` / `or` / `xor` and shifts first, a byte table lookup second.
 - **Where it pays.** At b1.58 scale the weights are nearly all of a model's memory. There the
   2-bit store is the difference between fitting the Pi 4's 2 GB and not, at 2–3× the decode
   cost.

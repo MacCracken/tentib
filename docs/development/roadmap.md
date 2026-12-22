@@ -57,7 +57,7 @@ see the CHANGELOG. What remains in the 1.2.x line is maintenance.
   fallback and the `--agnos` build, not the device.
 - Toolchain / dep pin sweeps, per the established procedure in `state.md`.
 
-## 1.3.x — the first consumer (hoosh / murti)
+## 1.3.x — the first consumer (hoosh)
 
 1.3.0 shipped the library bundle (`dist/tentib.cyr`, release assets, a CI drift check),
 `tx_pack_dims`, and the CI-gated consumer example `examples/serve.cyr`; see the
@@ -69,9 +69,12 @@ accessor; what it found became the consuming guide's §4 (one caller at a time, 
 ends the process, the consumer owns the vocabulary, a load keeps its memory). See the
 CHANGELOG.
 
-**murti: open, waiting for its port.** murti is still a Rust tree, and tentib is consumed
-from Cyrius only (no FFI). When murti has a Cyrius port, it declares `[deps.tentib]` the
-way hoosh did, and tentib answers what that integration finds, as here.
+**murti: closed, no port (2026-11-10).** murti was the other planned consumer: a Rust tree,
+which tentib could not serve because it is consumed from Cyrius only (no FFI). Its repo was
+deleted on 2026-11-10. agnosticos `docs/development/planning/murti.md` homes the model-load seam
+murti was meant to be in hoosh, so hoosh is the serving consumer and nothing is left in 1.3.x.
+If the seam is ever split out of hoosh, the new repo declares `[deps.tentib]` the way hoosh
+did, and tentib answers what that integration finds, as here.
 
 ## 1.4.x — what the first consumer asked for
 
@@ -131,7 +134,8 @@ those 1.4 MB, the i8 weight copy is 229,376 bytes, the f64 embeddings, gains and
   all of a model's memory, and on the Pi 4's 2 GB a 2B model fits only at 2 bits (0.5 GB of
   weights, against 2 GB at i8), at 2–3× the decode cost.
 - **Make it fast, upstream first.** An in-register unpack needs an `i8v16` byte shuffle, or
-  vector `and` / shift, from cyrius. With one, the kernel could unpack 16 or 64 codes at a
+  vector `and` / shift, from cyrius: filed as cyrius
+  `docs/development/proposals/2026-11-09-integer-vector-bitwise-shift-and-byte-shuffle.md`. With one, the kernel could unpack 16 or 64 codes at a
   time, or go table-lookup in the TL1 / TL2 shape (ported, never copied), and the M = 1 gap
   should mostly close. The suite and P1 already gate whatever replaces the scalar unpack.
 - **5 trits per byte** (≈1.6 bits, a `tpack3` / `tunpack3` codec) saves another 20% of the
